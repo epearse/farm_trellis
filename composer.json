@@ -1,0 +1,11 @@
+{
+    "name": "drupal/farm_trellis",
+    "description": "farmOS integration module for Trellis: its own OAuth2 client, role and scope.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/epearse/farm_trellis",
+    "require": {
+        "farmos/farmos": "^4",
+        "drupal/farm_rcd": "^1.4 || 1.x-dev"
+    }
+}

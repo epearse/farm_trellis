@@ -1,0 +1,8 @@
+name: farmOS Trellis integration
+description: OAuth2 client, role and scope for the Trellis integration.
+type: module
+package: farmOS Integrations
+core_version_requirement: ^11
+dependencies:
+  - farm:farm_activity
+  - farm_rcd:farm_rcd
