@@ -1,0 +1,84 @@
+<?php
+
+/**
+ * @file
+ * Install and uninstall functions for the farm_trellis module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\farm_trellis\FarmTrellis;
+use Drupal\user\Entity\User;
+
+/**
+ * Implements hook_install().
+ */
+function farm_trellis_install() {
+
+  // Create the service user, or reactivate the one a previous uninstall
+  // blocked, so ownership of the logs it created carries over.
+  $users = \Drupal::entityTypeManager()->getStorage('user')
+    ->loadByProperties(['name' => FarmTrellis::USERNAME]);
+  if (!empty($users)) {
+    /** @var \Drupal\user\UserInterface $user */
+    $user = reset($users);
+    foreach ($user->getRoles(TRUE) as $role) {
+      $user->removeRole($role);
+    }
+  }
+  else {
+    $user = User::create([
+      'name' => FarmTrellis::USERNAME,
+      'mail' => NULL,
+    ]);
+  }
+  // Nobody signs in with this password: Trellis uses the OAuth2 client.
+  $user->setPassword(\Drupal::service('password_generator')->generate(64));
+  $user->addRole(FarmTrellis::ROLE);
+  $user->activate();
+  $user->save();
+
+  // Create the client. It has no secret until an operator sets one with
+  // `drush farm_trellis:set-secret`, so it cannot issue a token before then.
+  $consumers = \Drupal::entityTypeManager()->getStorage('consumer')
+    ->loadByProperties(['client_id' => FarmTrellis::CLIENT_ID]);
+  foreach ($consumers as $consumer) {
+    $consumer->delete();
+  }
+  \Drupal::entityTypeManager()->getStorage('consumer')->create([
+    'label' => 'Trellis',
+    'description' => 'Trellis integration (farm_trellis). One client per integration.',
+    'client_id' => FarmTrellis::CLIENT_ID,
+    'secret' => NULL,
+    'confidential' => TRUE,
+    'third_party' => TRUE,
+    'grant_types' => ['client_credentials'],
+    'scopes' => ['trellis'],
+    'user_id' => $user->id(),
+    'access_token_expiration' => 300,
+  ])->save();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function farm_trellis_uninstall() {
+
+  // Delete the client and every token it issued.
+  $consumers = \Drupal::entityTypeManager()->getStorage('consumer')
+    ->loadByProperties(['client_id' => FarmTrellis::CLIENT_ID]);
+  foreach ($consumers as $consumer) {
+    $consumer->delete();
+  }
+
+  // Block the service user rather than delete it: it owns the logs Trellis
+  // wrote. Drupal deletes the trellis_integration role itself, because the
+  // role's config has an enforced dependency on this module.
+  $users = \Drupal::entityTypeManager()->getStorage('user')
+    ->loadByProperties(['name' => FarmTrellis::USERNAME]);
+  foreach ($users as $user) {
+    $user->setPassword(\Drupal::service('password_generator')->generate(64));
+    $user->block();
+    $user->save();
+  }
+}

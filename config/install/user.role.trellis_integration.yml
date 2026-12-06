@@ -1,0 +1,34 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.default
+  module:
+    - farm_activity
+    - farm_land
+    - farm_rcd
+    - filter
+    - log
+    - organization
+    - plan
+    - system
+  enforced:
+    module:
+      - farm_trellis
+id: trellis_integration
+label: 'Trellis integration'
+weight: 10
+is_admin: false
+permissions:
+  - 'access content'
+  - 'create activity log'
+  - 'create rcd_intake log'
+  - 'update own activity log'
+  - 'use text format default'
+  - 'view any activity log'
+  - 'view any farm organization'
+  - 'view any land asset'
+  - 'view any rcd_intake log'
+  - 'view any rcd_practice_implementation plan'
+  - 'view any rcd_rcp plan'
+  - 'view any rcd_site_assessment log'

@@ -4,5 +4,8 @@ type: module
 package: farmOS Integrations
 core_version_requirement: ^11
 dependencies:
+  - consumers:consumers
   - farm:farm_activity
+  - farm:farm_api_oauth
   - farm_rcd:farm_rcd
+  - simple_oauth:simple_oauth_static_scope

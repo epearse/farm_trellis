@@ -1,0 +1,10 @@
+trellis:
+  description: 'Grants the permissions of the Trellis integration role.'
+  umbrella: false
+  grant_types:
+    client_credentials:
+      status: true
+      description: 'Trellis signs in as the trellis-integration service user.'
+  granularity_id: 'role'
+  granularity_configuration:
+    role: 'trellis_integration'
